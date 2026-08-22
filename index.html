@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ApplyTech — turn your Status into a system</title>
+<meta name="description" content="Ads for people selling through WhatsApp Status, Instagram and Facebook. Exact prices, no forms — just reply.">
+<meta name="theme-color" content="#0D1512">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%230D1512'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%233ECF6E'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0D1512;
+    --ink-2:#0A100D;
+    --bubble:#1B2620;
+    --bubble-edge:#243128;
+    --card:#212D26;
+    --paper:#F0ECE0;
+    --signal:#3ECF6E;
+    --signal-soft:rgba(62,207,110,.14);
+    --amber:#F2A93B;
+    --text:#EDEFEA;
+    --muted:#98A69C;
+    --font-body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --font-display:'Space Grotesk',var(--font-body);
+    --phone-w:460px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--ink-2);
+    color:var(--text);
+    font-family:var(--font-body);
+    -webkit-font-smoothing:antialiased;
+    line-height:1.45;
+  }
+  a{color:inherit;}
+  button{font-family:inherit;}
+
+  .app-bg{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    background:var(--ink-2);
+  }
+
+  .phone{
+    width:100%;
+    max-width:var(--phone-w);
+    background:var(--ink);
+    min-height:100vh;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+  }
+
+  @media (min-width:560px){
+    .app-bg{padding:40px 16px;}
+    .phone{
+      min-height:auto;
+      border-radius:28px;
+      box-shadow:0 30px 80px rgba(0,0,0,.55), 0 2px 0 rgba(255,255,255,.03) inset;
+      overflow:hidden;
+    }
+  }
+
+  /* fake status bar — purely decorative, signals "this is a phone screen" */
+  .statusbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:10px 20px 4px;
+    font-family:var(--font-display);
+    font-size:13px;
+    font-weight:700;
+    color:var(--text);
+    letter-spacing:.02em;
+  }
+  .statusbar .icons{display:flex;gap:5px;align-items:center;}
+  .statusbar svg{display:block;}
+
+  /* chat header */
+  .chatheader{
+    position:sticky;
+    top:0;
+    z-index:20;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:10px 16px 14px;
+    background:var(--ink);
+    border-bottom:1px solid rgba(255,255,255,.06);
+  }
+  .back{
+    font-size:22px;
+    color:var(--muted);
+    line-height:1;
+    padding:4px;
+  }
+  .avatar{
+    width:40px;height:40px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--font-display);font-weight:700;font-size:14px;
+    background:var(--bubble);color:var(--signal);
+    position:relative;flex-shrink:0;
+  }
+  .avatar::before{
+    content:"";
+    position:absolute;
+    inset:-3px;
+    border-radius:50%;
+    padding:2.5px;
+    background:conic-gradient(from 0deg,var(--signal),var(--amber),var(--signal));
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;
+    mask-composite:exclude;
+    animation:spin 5s linear infinite;
+  }
+  @media (prefers-reduced-motion:reduce){ .avatar::before{animation:none;} }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .headertext{display:flex;flex-direction:column;gap:2px;}
+  .headertext .name{font-weight:700;font-size:15px;}
+  .headertext .status{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--signal);flex-shrink:0;}
+
+  /* thread */
+  .thread{
+    padding:18px 16px 130px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+
+  .pill{
+    align-self:center;
+    background:rgba(255,255,255,.05);
+    color:var(--muted);
+    font-size:11.5px;
+    font-weight:700;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    padding:6px 14px;
+    border-radius:100px;
+    margin:10px 0 4px;
+    text-align:center;
+  }
+
+  .bubble{
+    background:var(--bubble);
+    border:1px solid var(--bubble-edge);
+    border-radius:16px 16px 16px 4px;
+    padding:12px 14px;
+    max-width:88%;
+    align-self:flex-start;
+    font-size:15px;
+  }
+  .bubble p{margin:0;}
+  .bubble p + p{margin-top:8px;}
+  .bubble .time{
+    display:block;
+    margin-top:6px;
+    font-size:11px;
+    color:var(--muted);
+  }
+  .bubble.sent{
+    align-self:flex-end;
+    background:var(--signal);
+    border-color:var(--signal);
+    color:var(--ink);
+    border-radius:16px 16px 4px 16px;
+    font-weight:600;
+  }
+  .bubble.hero{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:21px;
+    line-height:1.28;
+    background:transparent;
+    border:none;
+    border-left:3px solid var(--signal);
+    padding:2px 0 2px 14px;
+    max-width:96%;
+    border-radius:0;
+  }
+  .bubble.hero.small{
+    font-size:17px;
+    margin-top:6px;
+  }
+  .bubble.note{
+    background:transparent;
+    border:1px dashed var(--bubble-edge);
+    color:var(--muted);
+    font-size:13.5px;
+  }
+
+  /* self-id chips */
+  .chips{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    margin-top:2px;
+  }
+  .chip{
+    text-align:left;
+    background:var(--bubble);
+    border:1px solid var(--bubble-edge);
+    color:var(--text);
+    padding:12px 14px;
+    border-radius:12px;
+    font-size:14.5px;
+    cursor:pointer;
+    transition:background .15s ease,border-color .15s ease,transform .1s ease;
+  }
+  .chip:hover{border-color:var(--signal);}
+  .chip:active{transform:scale(.98);}
+  .chip[aria-pressed="true"]{
+    background:var(--signal-soft);
+    border-color:var(--signal);
+    color:var(--signal);
+    font-weight:600;
+  }
+  .chip:focus-visible{outline:2px solid var(--signal);outline-offset:2px;}
+
+  /* typing indicator */
+  .typing{
+    align-self:flex-start;
+    background:var(--bubble);
+    border:1px solid var(--bubble-edge);
+    border-radius:16px 16px 16px 4px;
+    padding:12px 16px;
+    display:flex;
+    gap:4px;
+  }
+  .typing span{
+    width:6px;height:6px;border-radius:50%;
+    background:var(--muted);
+    animation:bounce 1.2s infinite ease-in-out;
+  }
+  .typing span:nth-child(2){animation-delay:.15s;}
+  .typing span:nth-child(3){animation-delay:.3s;}
+  @keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.5;}30%{transform:translateY(-4px);opacity:1;}}
+  @media (prefers-reduced-motion:reduce){ .typing span{animation:none;opacity:.8;} }
+
+  /* reveal blocks */
+  .pathblock{
+    display:none;
+    flex-direction:column;
+    gap:10px;
+    opacity:0;
+    transform:translateY(6px);
+    transition:opacity .35s ease,transform .35s ease;
+  }
+  .pathblock.in{opacity:1;transform:translateY(0);}
+  @media (prefers-reduced-motion:reduce){
+    .pathblock{transition:none;}
+  }
+  #shared{display:flex;flex-direction:column;gap:10px;}
+
+  /* receipt / order-summary card */
+  .receipt{
+    background:var(--card);
+    border:1px solid var(--bubble-edge);
+    border-radius:14px;
+    padding:6px 14px;
+    max-width:96%;
+    align-self:flex-start;
+    width:100%;
+  }
+  .receipt .row{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:12px;
+    padding:11px 0;
+    border-bottom:1px solid rgba(255,255,255,.06);
+  }
+  .receipt .row:last-child{border-bottom:none;}
+  .receipt .label{font-size:13.5px;color:var(--muted);max-width:58%;}
+  .receipt .label small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px;}
+  .receipt .value{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:15.5px;
+    color:var(--text);
+    text-align:right;
+    white-space:nowrap;
+  }
+  .receipt .value.accent{color:var(--signal);}
+  .currency-note{
+    font-size:12px;
+    color:var(--muted);
+    max-width:88%;
+    align-self:flex-start;
+    padding:0 2px;
+  }
+
+  .spacer{height:6px;}
+
+  .brandline{
+    align-self:center;
+    text-align:center;
+    font-size:12px;
+    color:var(--muted);
+    margin-top:18px;
+    padding:0 20px;
+  }
+
+  /* composer / CTA */
+  .composer{
+    position:fixed;
+    left:50%;
+    bottom:0;
+    transform:translateX(-50%);
+    width:100%;
+    max-width:var(--phone-w);
+    background:var(--ink);
+    border-top:1px solid rgba(255,255,255,.08);
+    padding:10px 12px calc(12px + env(safe-area-inset-bottom));
+    display:flex;
+    align-items:center;
+    gap:10px;
+    z-index:30;
+  }
+  .composerfield{
+    flex:1;
+    background:var(--bubble);
+    border:1px solid var(--bubble-edge);
+    border-radius:100px;
+    padding:12px 16px;
+    font-size:14px;
+    color:var(--text);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .sendbtn{
+    width:44px;height:44px;
+    border-radius:50%;
+    background:var(--signal);
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+    text-decoration:none;
+    transition:transform .1s ease;
+  }
+  .sendbtn:hover{transform:scale(1.05);}
+  .sendbtn:active{transform:scale(.95);}
+  .sendbtn:focus-visible{outline:2px solid var(--signal);outline-offset:3px;}
+  .sendbtn svg{width:19px;height:19px;}
+</style>
+</head>
+<body>
+<div class="app-bg">
+  <div class="phone">
+
+    <div class="statusbar" aria-hidden="true">
+      <span>9:41</span>
+      <span class="icons">
+        <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect x="0" y="6" width="3" height="5" rx="0.5" fill="currentColor"/><rect x="4.5" y="4" width="3" height="7" rx="0.5" fill="currentColor"/><rect x="9" y="2" width="3" height="9" rx="0.5" fill="currentColor"/><rect x="13.5" y="0" width="2.5" height="11" rx="0.5" fill="currentColor" opacity=".5"/></svg>
+        <svg width="20" height="11" viewBox="0 0 20 11" fill="none"><rect x="0.5" y="0.5" width="17" height="10" rx="2.5" stroke="currentColor"/><rect x="2" y="2" width="14" height="7" rx="1.3" fill="currentColor"/><rect x="18.5" y="3.5" width="1.5" height="4" rx="0.7" fill="currentColor"/></svg>
+      </span>
+    </div>
+
+    <header class="chatheader">
+      <span class="back" aria-hidden="true">‹</span>
+      <div class="avatar">AT</div>
+      <div class="headertext">
+        <span class="name">ApplyTech</span>
+        <span class="status"><span class="dot"></span>online</span>
+      </div>
+    </header>
+
+    <main class="thread" id="thread">
+
+      <div class="pill">🔒 No forms. No portals. Just reply here.</div>
+
+      <div class="bubble hero">Your Status already sells. It just stops at people who already know you.</div>
+
+      <div class="bubble">
+        <p>Ads get you in front of people who don't. That's the whole job here.</p>
+        <span class="time">10:41</span>
+      </div>
+
+      <div class="bubble">
+        <p>Quick one before anything — which one's you?</p>
+        <span class="time">10:41</span>
+      </div>
+
+      <div class="chips" id="chips">
+        <button class="chip" type="button" data-path="a" aria-pressed="false">I don't have a page or WhatsApp Business set up yet</button>
+        <button class="chip" type="button" data-path="b" aria-pressed="false">I've got pages, but nothing's built to convert</button>
+        <button class="chip" type="button" data-path="c" aria-pressed="false">I already run ads — just want it working better</button>
+      </div>
+
+      <div id="echoWrap"></div>
+
+      <!-- Path A: no presence -->
+      <div class="pathblock" id="path-a">
+        <div class="bubble"><p>Alright — we start from zero and get you live.</p></div>
+        <div class="bubble"><p>In 72 hours: Instagram and Facebook pages set up, WhatsApp Business — the free app — connected, and your first 10 products loaded and looking like a real shop.</p></div>
+        <div class="pill">Pricing</div>
+        <div class="receipt">
+          <div class="row"><span class="label">Entry<small>one-time</small></span><span class="value accent">GHS 399</span></div>
+          <div class="row"><span class="label">Retainer<small>ads management + reporting</small></span><span class="value">GHS 399/mo</span></div>
+          <div class="row"><span class="label">Ad spend<small>paid by you, direct to your ad account</small></span><span class="value">Your amount</span></div>
+          <div class="row"><span class="label">Minimum term</span><span class="value">90 days</span></div>
+        </div>
+        <div class="currency-note">Prices in Ghana cedis (GHS). Paying from Nigeria — we'll sort the conversion when you message.</div>
+      </div>
+
+      <!-- Path B: has presence, no ads -->
+      <div class="pathblock" id="path-b">
+        <div class="bubble"><p>Good — the pages exist. We clean them up and switch ads on.</p></div>
+        <div class="bubble"><p>In 72 hours: your existing pages tidied up, ad account and pixel connected, and your first campaign built and ready to launch.</p></div>
+        <div class="bubble note"><p>Cheaper than starting from zero — you've already done that part.</p></div>
+        <div class="pill">Pricing</div>
+        <div class="receipt">
+          <div class="row"><span class="label">Entry<small>one-time</small></span><span class="value accent">GHS 249</span></div>
+          <div class="row"><span class="label">Retainer<small>ads management + reporting</small></span><span class="value">GHS 399/mo</span></div>
+          <div class="row"><span class="label">Ad spend<small>paid by you, direct to your ad account</small></span><span class="value">Your amount</span></div>
+          <div class="row"><span class="label">Minimum term</span><span class="value">90 days</span></div>
+        </div>
+        <div class="currency-note">Prices in Ghana cedis (GHS). Paying from Nigeria — we'll sort the conversion when you message.</div>
+      </div>
+
+      <!-- Path C: has infrastructure -->
+      <div class="pathblock" id="path-c">
+        <div class="bubble"><p>You don't need setup. You need to know what's actually working.</p></div>
+        <div class="bubble"><p>The audit: a full look at your ad account — what's converting, what's wasting spend — and a written list of fixes, delivered within 3 business days.</p></div>
+        <div class="bubble"><p>It's yours either way. Fix it yourself, hand it to us, or take it elsewhere.</p></div>
+        <div class="pill">Pricing</div>
+        <div class="receipt">
+          <div class="row"><span class="label">Audit — standalone<small>one-time · no minimum term</small></span><span class="value accent">GHS 199</span></div>
+          <div class="row"><span class="label">Audit — bundled into retainer<small>then GHS 399/mo · 90-day minimum starts</small></span><span class="value accent">GHS 149</span></div>
+          <div class="row"><span class="label">Ad spend<small>paid by you, direct to your ad account</small></span><span class="value">Your amount</span></div>
+        </div>
+        <div class="currency-note">Prices in Ghana cedis (GHS). Paying from Nigeria — we'll sort the conversion when you message.</div>
+      </div>
+
+      <!-- shared, revealed after first pick -->
+      <div id="shared" hidden>
+
+        <div class="pill">The retainer, plainly</div>
+        <div class="bubble"><p>Managing the ads running on the pages you've got, and a monthly report on what worked. Up to 2 campaigns running at a time, 2 rounds of revisions per campaign each month.</p></div>
+        <div class="bubble"><p>We're not shooting your product photos or writing your captions — that stays with you. We run the ads on what you already post.</p></div>
+
+        <div class="pill">Ad spend</div>
+        <div class="bubble"><p>Once ads are running, whatever you spend goes straight into your own ad account — never through us, never marked up.</p></div>
+        <div class="bubble note"><p>Most people start around GHS 30–50 a day. Entirely your call, and you can change it whenever.</p></div>
+
+        <div class="pill">The 90 days</div>
+        <div class="bubble"><p>90 days is the minimum once the retainer starts — ads need that long to actually learn who to show themselves to. The audit alone has no minimum term.</p></div>
+        <div class="bubble"><p>After 90 days, it runs month-to-month. 7 days' notice either way.</p></div>
+
+        <div class="pill">No surprises</div>
+        <div class="bubble"><p>No setup charges beyond what's listed above. No charge for the monthly report. No charge if the audit is all you ever need.</p></div>
+
+        <div class="bubble hero small">That's the whole thing. Reply below and tell me you're in.</div>
+
+        <div class="brandline">ApplyTech — operational systems for businesses that started on a phone.</div>
+      </div>
+
+      <div class="spacer"></div>
+    </main>
+
+    <div class="composer">
+      <div class="composerfield" id="composerText">I'm in — let's talk</div>
+      <a class="sendbtn" id="sendBtn" href="https://wa.me/233XXXXXXXXX?text=Hi%20ApplyTech%2C%20I%27m%20in%20%E2%80%94%20let%27s%20talk." target="_blank" rel="noopener" aria-label="Reply on WhatsApp to say you're in">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M3 20l2-6-2-6 18 6-18 6z" fill="#0D1512"/></svg>
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function(){
+  var WHATSAPP_NUMBER = "233XXXXXXXXX"; // TODO: replace with the real ApplyTech WhatsApp number (country code, no + or leading 0)
+  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var echoText = {
+    a: "No page set up yet.",
+    b: "Pages exist. No ads running.",
+    c: "I already run ads."
+  };
+
+  var ctaText = {
+    a: "Hi ApplyTech, I'm in — I don't have IG/FB/WhatsApp Business set up yet. Start me on the GHS 399 entry.",
+    b: "Hi ApplyTech, I'm in — I've got pages but no ads running. Start me on the GHS 249 entry.",
+    c: "Hi ApplyTech, I'm in — I already run ads. Start me on the GHS 199 audit."
+  };
+
+  var composerLabel = {
+    a: "I'm in — GHS 399 entry",
+    b: "I'm in — GHS 249 entry",
+    c: "I'm in — GHS 199 audit"
+  };
+
+  var chips = document.querySelectorAll('.chip');
+  var echoWrap = document.getElementById('echoWrap');
+  var shared = document.getElementById('shared');
+  var composerField = document.getElementById('composerText');
+  var sendBtn = document.getElementById('sendBtn');
+
+  function setCTA(key){
+    var text = key ? ctaText[key] : "Hi ApplyTech, I'm in — let's talk.";
+    var label = key ? composerLabel[key] : "I'm in — let's talk";
+    composerField.textContent = label;
+    sendBtn.href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(text);
+  }
+
+  function selectPath(key){
+    chips.forEach(function(c){
+      c.setAttribute('aria-pressed', c.dataset.path === key ? 'true' : 'false');
+    });
+
+    ['a','b','c'].forEach(function(k){
+      var el = document.getElementById('path-' + k);
+      el.classList.remove('in');
+      el.style.display = 'none';
+    });
+
+    echoWrap.innerHTML = '';
+    var echo = document.createElement('div');
+    echo.className = 'bubble sent';
+    echo.innerHTML = '<p>' + echoText[key] + '</p>';
+    echoWrap.appendChild(echo);
+
+    var typing = document.createElement('div');
+    typing.className = 'typing';
+    typing.innerHTML = '<span></span><span></span><span></span>';
+    echoWrap.appendChild(typing);
+
+    var target = document.getElementById('path-' + key);
+
+    function reveal(){
+      if (typing.parentNode) typing.remove();
+      target.style.display = 'flex';
+      requestAnimationFrame(function(){ target.classList.add('in'); });
+      shared.hidden = false;
+      setCTA(key);
+      target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+    }
+
+    if (reducedMotion){ reveal(); } else { setTimeout(reveal, 800); }
+  }
+
+  chips.forEach(function(chip){
+    chip.addEventListener('click', function(){ selectPath(chip.dataset.path); });
+  });
+
+  setCTA(null);
+})();
+</script>
+</body>
+</html>
